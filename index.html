@@ -1,226 +1,213 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lumen Isles — Open World Explorer</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1d2e;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#fff;overflow:hidden}
-#wrap{position:relative;width:100vw;height:100vh}canvas{width:100%;height:100%;display:block}
-.panel{position:absolute;background:rgba(8,25,40,.82);border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:10px 14px;backdrop-filter:blur(3px)}
-#title{top:14px;left:16px}#title h1{margin:0;font-size:30px;letter-spacing:.5px}#title p{margin:2px 0 0;font-size:15px;color:#ffe28a}
-#hud{top:14px;right:16px;text-align:right;font-size:19px;font-weight:700;line-height:1.45}
-#quest{left:16px;bottom:58px;max-width:430px;font-size:18px}#quest b{color:#ffe28a;font-size:20px}
-#controls{left:50%;transform:translateX(-50%);bottom:12px;font-size:16px;white-space:nowrap}
-#toast{left:50%;top:96px;transform:translateX(-50%);font-size:22px;font-weight:800;color:#ffe28a;display:none}
-#ach,#journal{left:50%;top:50%;transform:translate(-50%,-50%);text-align:left;padding:22px 32px;z-index:6;display:none;font-size:19px;line-height:1.65}#ach,#journal h2{margin:0 0 8px;color:#ffe28a}
-#help{left:50%;top:50%;transform:translate(-50%,-50%);text-align:left;padding:24px 34px;z-index:6;display:none;font-size:19px;line-height:1.6}#help h2{margin:0 0 8px;color:#ffe28a}#help b{color:#ffe28a}
-#start{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:28px 40px;z-index:5}#start h2{margin:0;font-size:46px}#start p{font-size:19px;line-height:1.55;margin:10px 0}#start b{color:#ffe28a}
-.bar{height:10px;background:#234;border-radius:6px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%}
+html,body{margin:0;height:100%;background:#0b2a3a;font-family:system-ui,sans-serif;overflow:hidden}
+#wrap{position:relative;width:100vw;height:100vh}
+canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;color:#fff;text-shadow:0 1px 3px #0009;pointer-events:none}
+#title{top:12px;left:16px;font-size:22px;font-weight:800;letter-spacing:2px}
+#stats{top:44px;left:16px;font-size:14px;line-height:1.5}
+#quest{top:12px;right:16px;background:#0008;border:1px solid #fff6;border-radius:10px;padding:10px 14px;font-size:14px;max-width:260px}
+#quest b{color:#ffd76a}
+#foot{bottom:10px;left:16px;font-size:13px;opacity:.95}
+#toast{bottom:64px;left:50%;transform:translateX(-50%);background:#000a;padding:8px 18px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .3s}
+#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#06202e88}
+#card{background:#0d3348ee;border:2px solid #ffd76a;border-radius:16px;padding:28px 36px;color:#fff;text-align:center;max-width:520px}
+#card h1{margin:0 0 8px;color:#ffd76a;letter-spacing:2px}
+#card p{line-height:1.55}
+.bar{display:inline-block;vertical-align:middle;width:110px;height:10px;background:#000a;border:1px solid #fff8;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%}
 </style></head><body><div id="wrap">
-<canvas id="c" width="1280" height="720"></canvas>
-<div class="panel" id="title"><h1>🌴 LUMEN ISLES</h1><p>Open World Explorer — explore freely!</p></div>
-<div class="panel" id="hud"><div id="score">⭐ Score 0 &nbsp; 🐚 0/8</div><div id="clock">☀️ Day 08:00</div>
-<div>❤️ Health<div class="bar"><i id="hp" style="width:100%;background:#ff5a6e"></i></div></div>
-<div>⚡ Stamina<div class="bar"><i id="st" style="width:100%;background:#ffd94d"></i></div></div></div>
-<div class="panel" id="quest"><b>📜 Quest 1/4: Shell Collector</b><div id="qtext">Collect 5 glowing shells on the beaches. Follow the gold arrow!</div><div id="checklist" style="margin-top:6px;font-size:16px;color:#bfe9ff">🎯 Next: 🐚 8 shells • 💎 6 crystals • 🗺️ 5 landmarks</div></div>
-<div class="panel" id="toast"></div>
-<div class="panel" id="start"><h2>🌴 LUMEN ISLES</h2><p>Explore a living island: <b>5 landmarks</b>, <b>4 quests</b>,<br>4 villagers, a sailboat, day &amp; night, rain.</p><p>👑 Perfect score: all quests + 8 shells + 6 crystals + 5 landmarks</p><p>⌨️ WASD move • SHIFT sprint • E talk / sail<br>M full map • R rain • P pause • H help</p><p>📓 J journal • 🏅 A achievements • 💾 K save / L load</p><p><b>Press ENTER or click to start exploring</b></p></div>
-<div class="panel" id="help"><h2>🗺️ How to play</h2><b>Goal:</b> finish 4 quests, discover 5 landmarks,<br>collect 8 shells 🐚 and 6 crystals 💎 for a perfect score.<br><b>WASD / Arrows</b> move &nbsp; <b>SHIFT</b> sprint<br><b>E</b> talk / board boat &nbsp; <b>M</b> full map<br><b>R</b> rain &nbsp; <b>P</b> pause &nbsp; <b>H</b> close help<br><b>1–5</b> fast-travel to a discovered landmark<br><b>K</b> save game &nbsp; <b>L</b> load saved game &nbsp; <b>A</b> achievements &nbsp; <b>J</b> journal<br><b>F</b> photo mode (hide / show HUD) &nbsp; <b>T</b> rest 1 hour &nbsp; <b>G</b> guide &nbsp; <b>B</b> backpack<br><b>C</b> campfire (on foot: +25 HP, stamina full, +30 min) &nbsp; <b>V</b> fish near water (10 fish, +15 each) &nbsp; <b>X</b> eat a fish (+20 HP) &nbsp; <b>Y</b> sell fish &nbsp; <b>O</b> call / dismiss crab companion 🦀 &nbsp; <b>U</b> dive for a pearl near water (5 max, +30, costs stamina) &nbsp; <b>N</b> sell pearls to a villager (+50 each) &nbsp; <b>Z</b> gather berries near a tree on foot (10 max, +10 each) &nbsp; <b>Q</b> eat berries (+15 HP) &nbsp; <b>I</b> sell berries to a villager (+15 each) &nbsp; <b>D</b> dig for buried coins on land (5 max, +25 each, costs stamina) &nbsp; <b>SHIFT+D</b> sell dug coins to a villager (+40 each)<br>Follow the gold arrow ➤ to your quest target.<br>🧰 A hidden treasure chest waits somewhere on the isles…</div>
-<div class="panel" id="journal"><h2>📖 Island Journal</h2><div id="jlist"></div><p style="margin:8px 0 0;color:#bfe9ff">Press J to close</p></div>
-<div class="panel" id="ach"><h2>🏅 Achievements</h2><div id="achlist"></div><p style="margin:8px 0 0;color:#bfe9ff">Press A to close</p></div>
-<div class="panel" id="controls">⌨️ WASD / Arrows move &nbsp;•&nbsp; SHIFT sprint &nbsp;•&nbsp; E talk / interact &nbsp;•&nbsp; M full map &nbsp;•&nbsp; R rain &nbsp;•&nbsp; P pause &nbsp;•&nbsp; H help &nbsp;•&nbsp; F photo mode &nbsp;•&nbsp; T rest &nbsp;•&nbsp; G guide &nbsp;•&nbsp; B backpack &nbsp;•&nbsp; C campfire &nbsp;•&nbsp; V fish &nbsp;•&nbsp; X eat fish &nbsp;•&nbsp; Y sell fish &nbsp;•&nbsp; O crab companion &nbsp;•&nbsp; U dive for pearl &nbsp;•&nbsp; N sell pearls &nbsp;•&nbsp; Z gather berries &nbsp;•&nbsp; Q eat berries &nbsp;•&nbsp; I sell berries &nbsp;•&nbsp; D dig coins &nbsp;•&nbsp; SHIFT+D sell coins</div>
+<canvas id="cv" width="1280" height="800"></canvas>
+<div class="hud" id="title">LUMEN ISLES</div>
+<div class="hud" id="stats"></div>
+<div class="hud" id="quest"></div>
+<div class="hud" id="foot">WASD/arrows move · Shift sprint · E collect · M map · R rain · 1–5 fast travel · H help · L save · K load</div>
+<div class="hud" id="toast"></div>
+<div id="start"><div id="card">
+<h1>Lumen Isles</h1>
+<p>Explore five glowing isles. Gather shells and crystals, visit every
+landmark, finish the four quests, and light the Lumen Beacon.</p>
+<p><b>Press Enter or click to explore</b></p>
+<p>WASD move · E collect · M full map · R rain · 1–5 fast travel</p>
+<p>H help/journal · L save · K load · Shift sprint</p>
+</div></div>
 </div>
 <script>
 "use strict";
-// Lumen Isles — original offline open-world game. No network, no external assets.
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
-const W=2600,H=1800; // world size
-const keys={};let showMap=false,rain=false,started=false,paused=false,photo=false,found=new Set(),timeMin=8*60,dayCount=1,score=0,shellsGot=0,quest=0,toastT=0,won=false,fishCaught=0,fishSold=0,pearls=0,pearlsSold=0,berries=0,berriesSold=0,coinsDug=0,coinsHeld=0,coinsSold=0;const pet={x:1240,y:1090,on:false};
-const player={x:1300,y:1050,r:26,speed:3.4,hp:100,st:100,face:1,walk:0,inBoat:false};
-const landmarks=[
- {name:"Sunspire Lighthouse",x:420,y:360,icon:"🗼",c:"#ffdf6b"},
- {name:"Coral Village",x:1300,y:980,icon:"🏠",c:"#ffb3ba"},
- {name:"Emerald Forest",x:2050,y:520,icon:"🌲",c:"#7be495"},
- {name:"Crystal Falls",x:1850,y:1350,icon:"💎",c:"#8be9fd"},
- {name:"Palm Harbor",x:650,y:1450,icon:"⛵",c:"#ffd94d"}];
-const npcs=[
- {name:"Mira the Fisher",x:1180,y:930,c:"#ff8fab",say:"Mira: The shells glow brightest by the shore!",vx:.4,vy:0,t:0},
- {name:"Old Bram",x:500,y:450,c:"#cdb4db",say:"Bram: Bring me 5 shells, explorer!",vx:0,vy:.35,t:90},
- {name:"Pip the Scout",x:1980,y:620,c:"#90e0a8",say:"Pip: Crystals hide near Crystal Falls!",vx:-.4,vy:.2,t:180},
- {name:"Captain Nia",x:720,y:1400,c:"#ffd166",say:"Nia: Press E at my boat to sail the bay!",vx:.3,vy:-.2,t:270}];
-let shells=[],crystals=[],trees=[],houses=[],animals=[],flowers=[];
-function seeded(n){let s=1234567;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
-const rnd=seeded();
-for(let i=0;i<8;i++){const a=rnd()*Math.PI*2,d=820+rnd()*260;shells.push({x:1300+Math.cos(a)*d,y:900+Math.sin(a)*d*.62,got:false})}
-for(let i=0;i<6;i++)crystals.push({x:1680+rnd()*420,y:1180+rnd()*360,got:false});
-for(let i=0;i<170;i++){const x=250+rnd()*2100,y=200+rnd()*1400;if(Math.hypot(x-1300,y-980)>180)trees.push({x,y,s:.7+rnd()*.9,palm:rnd()<.35})}
-for(let i=0;i<9;i++)houses.push({x:1080+(i%3)*190,y:820+Math.floor(i/3)*170,c:["#ffadad","#ffd6a5","#caffbf","#9bf6ff"][i%4]});
-for(let i=0;i<14;i++)animals.push({x:400+rnd()*1800,y:300+rnd()*1200,vx:(rnd()-.5)*1.2,vy:(rnd()-.5)*1.2,e:i%3?"🐇":"🦌",t:rnd()*200});
-for(let i=0;i<220;i++)flowers.push({x:250+rnd()*2100,y:200+rnd()*1400,c:["#ff8fab","#ffe28a","#cdb4db","#fff"][i%4]});
-const boat={x:620,y:1520};
-const chest={x:2280,y:340,got:false}; // hidden treasure, NE shore
-const questDefs=[
- {t:"Quest 1/4: Shell Collector",d:"Collect 5 glowing shells on the beaches. Follow the gold arrow!",target:()=>nearest(shells.filter(s=>!s.got))},
- {t:"Quest 2/4: Deliver to Bram",d:"Take the shells to Old Bram at Sunspire Lighthouse. Press E near him.",target:()=>npcs[1]},
- {t:"Quest 3/4: Crystal Hunt",d:"Collect 4 crystals near Crystal Falls (south-east).",target:()=>nearest(crystals.filter(s=>!s.got))},
- {t:"Quest 4/4: Sail Home",d:"Board Captain Nia's boat at Palm Harbor (press E), then sail to the gold ring!",target:()=>player.inBoat?{x:350,y:1550}:boat},
- {t:"🏆 Island Champion!",d:"All quests complete! Free-roam: find every shell & crystal for a perfect score.",target:()=>landmarks[0]}];
-function nearest(list){let b=null,bd=1e18;for(const o of list){const d=Math.hypot(o.x-player.x,o.y-player.y);if(d<bd){bd=d;b=o}}return b||landmarks[0]}
-function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';toastT=210}
-function setQuest(q){quest=q;const d=questDefs[q];const dots=[0,1,2,3].map(i=>i<Math.min(q,4)?"●":"○").join(" ");document.querySelector('#quest b').textContent="📜 "+d.t+"  "+dots;document.getElementById('qtext').textContent=d.d}
-function startGame(){if(started)return;started=true;document.getElementById('start').style.display='none';toast("🌴 Welcome to Lumen Isles! Collect 5 shells 🐚")}
-addEventListener('click',startGame);
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(started&&e.key.toLowerCase()==='j'){const el=document.getElementById('journal');const show=el.style.display!=='block';el.style.display=show?'block':'none';if(show)renderJournal()}if(started&&e.key.toLowerCase()==='a'){const el=document.getElementById('ach');const show=el.style.display!=='block';el.style.display=show?'block':'none';if(show)renderAch()}if(!started&&(e.key==='Enter'||'wasd'.includes(e.key.toLowerCase())||e.key.startsWith('Arrow')))startGame();
- if(e.key.toLowerCase()==='p'&&started){paused=!paused;toast(paused?"⏸️ Paused — press P to resume":"▶️ Resumed")}
- if(e.key.toLowerCase()==='m')showMap=!showMap;
- if(e.key.toLowerCase()==='r'){rain=!rain;toast(rain?"🌧️ Rain rolls over the isles":"☀️ Skies clear")}
- if(e.key.toLowerCase()==='f'&&started){photo=!photo;for(const id of ['title','hud','quest','controls'])document.getElementById(id).style.display=photo?'none':'';if(!photo)toast('📸 Photo mode off — HUD restored')}
- if(e.key.toLowerCase()==='t'&&started&&!paused){const prev=timeMin;timeMin=(timeMin+60)%1440;if(timeMin<prev)dayCount++;player.st=100;player.hp=Math.min(100,player.hp+10);toast('🛌 Rested 1 hour — stamina full, ❤️ '+Math.round(player.hp))}
- if(e.key.toLowerCase()==='b'&&started&&!paused){const cry=crystals.filter(c=>c.got).length;toast('🎒 Backpack: 🐚 '+shellsGot+'/8  💎 '+cry+'/6  🎣 '+fishCaught+'/10 ('+fishSold+' sold)  🦪 '+pearls+'/5 ('+pearlsSold+' sold)  berries '+berries+'/10 ('+berriesSold+' sold)  🪙 '+coinsHeld+' held ('+coinsDug+'/5 dug, '+coinsSold+' sold)  🗺️ '+found.size+'/5  🧰 '+(chest.got?'found':'hidden')+'  🛒 '+(fishSold+pearlsSold+berriesSold+coinsSold)+' items sold  ⭐ '+score)}
- if(e.key.toLowerCase()==='c'&&started&&!paused){if(player.inBoat)toast('🏕️ Campfire needs dry land — board off the boat first');else{const prev=timeMin;timeMin=(timeMin+30)%1440;if(timeMin<prev)dayCount++;player.st=100;player.hp=Math.min(100,player.hp+25);toast('🏕️ Campfire rest — ❤️ '+Math.round(player.hp)+'  ⚡ full  (+30 min)')}}
- if(e.key.toLowerCase()==='v'&&started&&!paused){const nearWater=player.inBoat||[[90,0],[-90,0],[0,90],[0,-90],[64,64],[-64,64],[64,-64],[-64,-64]].some(d=>isWater(player.x+d[0],player.y+d[1]));if(!nearWater)toast('🎣 No water nearby — fish from the shore or the boat');else if(fishCaught>=10)toast('🎣 Fish basket full (10/10) — the isles thank you');else{fishCaught++;score+=15;player.hp=Math.min(100,player.hp+5);toast('🎣 Caught a '+['Coral Trout','Sun Perch','Moon Eel','Golden Koi','Reef Bass'][fishCaught%5]+'! Fish '+fishCaught+'/10  +15  ❤️ '+Math.round(player.hp))}}
- if(e.key.toLowerCase()==='g'&&started&&!paused){const tg=quest<4?questDefs[quest].target():landmarks[0];const dirs=["E","SE","S","SW","W","NW","N","NE"];const dir=dirs[Math.round(((Math.atan2(tg.y-player.y,tg.x-player.x)*180/Math.PI)+360)/45)%8];toast('🧭 Guide: '+(quest<4?questDefs[quest].t:'Explore freely')+' — '+Math.round(Math.hypot(tg.x-player.x,tg.y-player.y)/10)+'m '+dir)}
- if(e.key.toLowerCase()==='h'){const h=document.getElementById('help');h.style.display=h.style.display==='block'?'none':'block'}
- if(started&&'12345'.includes(e.key)){const l=landmarks[+e.key-1];if(l&&found.has(l.name)){player.x=l.x;player.y=l.y+80;player.inBoat=false;toast('🌀 Fast travel: '+l.icon+' '+l.name)}else if(l)toast('🔒 Discover '+l.icon+' '+l.name+' first to unlock fast travel')}
- if(e.key.toLowerCase()==='x'&&started&&!paused){if(fishCaught<=0)toast('🍽️ No fish to eat — press V near water to catch one');else if(player.hp>=100)toast('🍽️ HP already full — save your fish for later');else{fishCaught--;player.hp=Math.min(100,player.hp+20);toast('🍽️ Ate a fish — ❤️ '+Math.round(player.hp)+'  🎣 '+fishCaught+'/10 left')}}
- if(e.key.toLowerCase()==='y'&&started&&!paused){const near=npcs.some(n=>Math.hypot(n.x-player.x,n.y-player.y)<110);if(fishCaught<=0)toast('🐟 No fish to sell — press V near water to catch one');else if(!near)toast('🐟 Find a villager to sell your fish (+20 pts each)');else{const n=fishCaught;fishCaught=0;fishSold+=n;score+=20*n;toast('🐟 Sold '+n+' fish for +'+(20*n)+' pts — ⭐ '+score)}}
- if(e.key.toLowerCase()==='o'&&started&&!paused){pet.on=!pet.on;if(pet.on){pet.x=player.x-56;pet.y=player.y+34;toast('🦀 Pip the crab companion joins you — press O to send Pip home')}else toast('🦀 Pip scuttles home to the shore')}
- if(e.key.toLowerCase()==='u'&&started&&!paused){const nearWater=player.inBoat||[[90,0],[-90,0],[0,90],[0,-90],[64,64],[-64,64],[64,-64],[-64,-64]].some(d=>isWater(player.x+d[0],player.y+d[1]));if(!nearWater)toast('🤿 No water nearby — dive from the shore or the boat');else if(pearls>=5)toast('🦪 Pearl pouch full (5/5) — the reef keeps the rest');else if(player.st<20)toast('🤿 Too tired to dive — rest to recover stamina');else{pearls++;score+=30;player.st-=20;toast('🦪 Pearl found! Pearls '+pearls+'/5  +30  ⭐ '+score)}}
- if(e.key.toLowerCase()==='n'&&started&&!paused){const near=npcs.some(n=>Math.hypot(n.x-player.x,n.y-player.y)<110);if(pearls<=0)toast('🦪 No pearls to sell — press U near water to dive for one');else if(!near)toast('🦪 Find a villager to sell your pearls (+50 pts each)');else{const n=pearls;pearls=0;pearlsSold+=n;score+=50*n;toast('🦪 Sold '+n+' pearl'+(n>1?'s':'')+' for +'+(50*n)+' pts — ⭐ '+score)}}
- if(e.key.toLowerCase()==='z'&&started&&!paused){const nearTree=trees.some(t=>Math.hypot(t.x-player.x,t.y-player.y)<90);if(player.inBoat)toast('Berries grow on land - board off the boat first');else if(!nearTree)toast('No berry bush nearby - stand beside a tree and press Z');else if(berries>=10)toast('Berry basket full (10/10)');else{berries++;score+=10;player.st=Math.min(100,player.st+5);toast('Gathered berries '+berries+'/10  +10  stamina '+Math.round(player.st))}}
- if(e.key.toLowerCase()==='q'&&started&&!paused){if(berries<=0)toast('No berries to eat - gather some with Z near a tree');else if(player.hp>=100)toast('HP already full - save your berries');else{berries--;player.hp=Math.min(100,player.hp+15);toast('Ate berries: HP '+Math.round(player.hp)+'  berries left '+berries+'/10')}}
- if(e.key.toLowerCase()==='i'&&started&&!paused){const near=npcs.some(n=>Math.hypot(n.x-player.x,n.y-player.y)<110);if(berries<=0)toast('No berries to sell - press Z near a tree to gather some');else if(!near)toast('Find a villager to sell your berries (+15 pts each)');else{const n=berries;berries=0;berriesSold+=n;score+=15*n;toast('Sold '+n+' berries for +'+(15*n)+' pts - score '+score)}}
- if(e.key.toLowerCase()==='d'&&e.shiftKey&&started&&!paused){const near=npcs.some(n=>Math.hypot(n.x-player.x,n.y-player.y)<110);if(coinsHeld<=0)toast('🪙 No dug coins to sell — press D on land to dig one up');else if(!near)toast('🪙 Find a villager to sell your dug coins (+40 pts each)');else{const n=coinsHeld;coinsHeld=0;coinsSold+=n;score+=40*n;toast('🪙 Sold '+n+' dug coin'+(n>1?'s':'')+' for +'+(40*n)+' pts — ⭐ '+score)}}
- if(e.key.toLowerCase()==='d'&&!e.shiftKey&&started&&!paused){if(player.inBoat||isWater(player.x,player.y))toast('🪙 Buried coins are on land — dig on foot ashore');else if(coinsDug>=5)toast('🪙 All 5 buried coins dug up — the isles keep no more');else if(player.st<10)toast('🪙 Too tired to dig — rest to recover stamina');else{coinsDug++;coinsHeld++;score+=25;player.st-=10;toast('🪙 Dug up a buried coin! Coins '+coinsDug+'/5  +25  ⭐ '+score)}}
- if(e.key.toLowerCase()==='k'&&started){try{localStorage.setItem('lumen-isles-save',JSON.stringify({x:player.x,y:player.y,hp:player.hp,st:player.st,inBoat:player.inBoat,score,shellsGot,quest,timeMin,dayCount,found:[...found],shells:shells.map(o=>o.got),crystals:crystals.map(o=>o.got),chest:chest.got,won,fishCaught,fishSold,pearls,pearlsSold,berries,berriesSold,coinsDug,coinsHeld,coinsSold,petOn:pet.on,petX:pet.x,petY:pet.y}));toast('💾 Game saved — press L to load it anytime')}catch(err){toast('💾 Save unavailable in this browser')}}
- if(e.key.toLowerCase()==='l'&&started){try{const d=JSON.parse(localStorage.getItem('lumen-isles-save'));if(!d)toast('💾 No saved game yet — press K to save');else{player.x=d.x;player.y=d.y;player.hp=d.hp;player.st=d.st;player.inBoat=!!d.inBoat;score=d.score;shellsGot=d.shellsGot;timeMin=d.timeMin;dayCount=d.dayCount;found=new Set(d.found);shells.forEach((o,i)=>o.got=!!d.shells[i]);crystals.forEach((o,i)=>o.got=!!d.crystals[i]);chest.got=!!d.chest;won=!!d.won;fishCaught=d.fishCaught||0;fishSold=d.fishSold||0;pearls=d.pearls||0;pearlsSold=d.pearlsSold||0;berries=d.berries||0;berriesSold=d.berriesSold||0;coinsDug=d.coinsDug||0;coinsHeld=(d.coinsHeld===undefined?coinsDug:d.coinsHeld)||0;coinsSold=d.coinsSold||0;pet.on=!!d.petOn;pet.x=d.petX||player.x-56;pet.y=d.petY||player.y+34;setQuest(d.quest);toast('📂 Saved game loaded — ⭐ '+score)}}catch(err){toast('💾 Saved game could not be loaded')}}
- if(e.key.toLowerCase()==='e')interact();if(e.key.startsWith('Arrow'))e.preventDefault()});
-function renderJournal(){const q=questDefs.map((d,i)=>(i<quest?'✅ ':i===quest?'➤ ':'🔒 ')+d.t).join('<br>');const lm=landmarks.map(l=>(found.has(l.name)?'✅ ':'❓ ')+l.icon+' '+(found.has(l.name)?l.name:'Undiscovered landmark')).join('<br>');document.getElementById('jlist').innerHTML='<b>Quests</b><br>'+q+'<br><br><b>Landmarks '+found.size+'/5</b><br>'+lm+'<br><br>🐚 '+shellsGot+'/8 shells &nbsp; 💎 '+crystals.filter(c=>c.got).length+'/6 crystals &nbsp; 🎣 '+fishCaught+'/10 fish ('+fishSold+' sold) &nbsp; 🦪 '+pearls+'/5 pearls ('+pearlsSold+' sold) &nbsp; berries '+berries+'/10 ('+berriesSold+' sold) &nbsp; 🪙 '+coinsHeld+' coins held ('+coinsDug+'/5 dug, '+coinsSold+' sold) &nbsp; ⭐ '+' 🛒 '+(fishSold+pearlsSold+berriesSold+coinsSold)+' items sold total<br>⭐ '+score+' pts &nbsp; 🏁 '+Math.round(100*(Math.min(quest,4)/4+shellsGot/8+crystals.filter(c=>c.got).length/6+found.size/5)/4)+'% complete'}function renderAch(){const cry=crystals.filter(c=>c.got).length;const rows=[["🐚 Shell Collector",shellsGot>=5,shellsGot+"/8 shells"],["💎 Crystal Hunter",cry>=4,cry+"/6 crystals"],["🗺️ Explorer",found.size>=5,found.size+"/5 landmarks"],["📜 Quest Master",quest>=4,Math.min(quest,4)+"/4 quests"],["⛵ Sailor",player.inBoat,player.inBoat?"sailing now":"board the boat"],["🎣 Angler",fishCaught>=10,fishCaught+"/10 fish"],["🦪 Pearl Diver",pearls>=5,pearls+"/5 pearls"],["🪙 Treasure Digger",coinsDug>=5,coinsDug+"/5 coins dug"],["💰 Coin Merchant",coinsSold>=5,coinsSold+"/5 coins sold"],["🫐 Berry Merchant",berriesSold>=10,berriesSold+"/10 berries sold"],["🐟 Fish Merchant",fishSold>=10,fishSold+"/10 fish sold"],["🦪 Pearl Merchant",pearlsSold>=5,pearlsSold+"/5 pearls sold"],["🛒 Grand Merchant",(fishSold+pearlsSold+berriesSold+coinsSold)>=25,(fishSold+pearlsSold+berriesSold+coinsSold)+"/25 items sold"],["👑 Perfect Score",won,won?"100% complete":"finish everything"]];document.getElementById('achlist').innerHTML=rows.map(r=>(r[1]?"✅ ":"🔒 ")+"<b>"+r[0]+"</b> — "+r[2]).join("<br>")}
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function interact(){
- for(const n of npcs)if(Math.hypot(n.x-player.x,n.y-player.y)<85){
-   if(quest===1&&n===npcs[1]){score+=150;toast("✅ Quest complete! +150 — Bram loves the shells!");setQuest(2);return}
-   toast(n.say);return}
- if(Math.hypot(boat.x-player.x,boat.y-player.y)<110){player.inBoat=!player.inBoat;
-   toast(player.inBoat?"⛵ Sailing! Steer with WASD on the water":"⚓ You step ashore");return}
- for(const l of landmarks)if(Math.hypot(l.x-player.x,l.y-player.y)<120){toast(l.icon+" "+l.name+" — landmarks "+found.size+"/5");return}
- toast("Nothing here — follow the gold arrow ➤");
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const W=2600,H=1800;
+const LAND=[
+ {name:"Coral Village",x:420,y:1250,c:"#ff9d76"},
+ {name:"Crystal Falls",x:1250,y:620,c:"#7fe7ff"},
+ {name:"Ember Peak",x:2050,y:420,c:"#ff6b4a"},
+ {name:"Mistwood",x:760,y:420,c:"#8dff9a"},
+ {name:"Lumen Beacon",x:2150,y:1350,c:"#ffd76a"}];
+const QUESTS=[
+ {name:"Shell Collector",goal:"Collect 8 shells",need:8,get:()=>S.shells},
+ {name:"Crystal Seeker",goal:"Collect 6 crystals",need:6,get:()=>S.crystals},
+ {name:"Isle Wanderer",goal:"Visit 5 landmarks",need:5,get:()=>S.visited.size},
+ {name:"Beacon Keeper",goal:"Light the Lumen Beacon (E at beacon)",need:1,get:()=>S.beacon?1:0}];
+let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+const trees=[],houses=[],shells=[],crystals=[],npcs=[],boats=[];
+for(let i=0;i<260;i++)trees.push({x:120+rnd()*(W-240),y:120+rnd()*(H-240),r:14+rnd()*20,h:rnd()});
+for(let i=0;i<26;i++){const a=rnd()*6.28,d=60+rnd()*220;
+ houses.push({x:LAND[0].x+Math.cos(a)*d,y:LAND[0].y+Math.sin(a)*d*.7,w:44+rnd()*30,c:["#ffe3b3","#ffd1dc","#c8f4ff","#fff3c4"][i%4]})}
+for(let i=0;i<14;i++)shells.push({x:180+rnd()*(W-360),y:180+rnd()*(H-360),got:false});
+for(let i=0;i<10;i++)crystals.push({x:180+rnd()*(W-360),y:180+rnd()*(H-360),got:false});
+for(let i=0;i<8;i++)npcs.push({x:LAND[0].x-160+rnd()*320,y:LAND[0].y-110+rnd()*220,t:rnd()*6.28,
+ c:["#ff8fab","#8ecae6","#ffd166","#95d5b2"][i%4]});
+for(let i=0;i<6;i++)boats.push({x:rnd()*W,y:60+rnd()*120,v:.2+rnd()*.4});
+const S={x:LAND[0].x,y:LAND[0].y,hp:100,st:100,score:50,shells:0,crystals:0,
+ visited:new Set([0]),quest:0,beacon:false,rain:false,map:false,started:false,
+ day:1,clock:8*60,help:false,berries:0,coins:0};
+const keys={};let toastT=0;
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.opacity=1;toastT=180}
+function region(){let best=LAND[0],bd=1e12;LAND.forEach(L=>{const d=(S.x-L.x)**2+(S.y-L.y)**2;
+ if(d<bd){bd=d;best=L}});return best.name}
+function start(){if(!S.started){S.started=true;document.getElementById("start").style.display="none";
+ toast("Quest 1: collect 8 shells")}}
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;
+ if(e.key==="Enter")start();
+ if(e.key.toLowerCase()==="m")S.map=!S.map;
+ if(e.key.toLowerCase()==="r"){S.rain=!S.rain;toast(S.rain?"Rain falls on the isles":"Skies clear")}
+ if(e.key.toLowerCase()==="h")S.help=!S.help;
+ if(e.key.toLowerCase()==="e")collect();
+ if(e.key.toLowerCase()==="l")save();
+ if(e.key.toLowerCase()==="k")load();
+ const n=parseInt(e.key);if(n>=1&&n<=5){S.x=LAND[n-1].x;S.y=LAND[n-1].y+40;
+  visit(n-1);toast("Fast travel: "+LAND[n-1].name)}});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+cv.addEventListener("click",start);
+function visit(i){if(!S.visited.has(i)){S.visited.add(i);S.score+=100;
+ toast("Landmark discovered: "+LAND[i].name+" +100");checkQuest()}}
+function collect(){
+ for(const s of shells)if(!s.got&&Math.hypot(S.x-s.x,S.y-s.y)<46){
+  s.got=true;S.shells++;S.score+=25;toast("Shell "+S.shells+"/8  +25");checkQuest();return}
+ for(const c of crystals)if(!c.got&&Math.hypot(S.x-c.x,S.y-c.y)<46){
+  c.got=true;S.crystals++;S.score+=40;toast("Crystal "+S.crystals+"/6  +40");checkQuest();return}
+ const b=LAND[4];if(!S.beacon&&Math.hypot(S.x-b.x,S.y-b.y)<90){
+  if(S.quest>=3){S.beacon=true;S.score+=500;toast("The Lumen Beacon is lit! +500");checkQuest()}
+  else toast("Finish earlier quests first")}
 }
-function isWater(x,y){const dx=(x-1300)/1180,dy=(y-900)/760;return dx*dx+dy*dy>1}
-function update(){if(!started||paused)return;
- let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
- let dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
- const sprint=(keys.shift)&&player.st>1&&(dx||dy);
- if(sprint)player.st=Math.max(0,player.st-.7);else player.st=Math.min(100,player.st+.45);
- const sp=player.speed*(sprint?1.75:1)*(player.inBoat?1.5:1),len=Math.hypot(dx,dy)||1;
- if(dx||dy){const nx=player.x+dx/len*sp,ny=player.y+dy/len*sp;
-   if(player.inBoat===isWater(nx,ny)||player.inBoat){player.x=Math.max(60,Math.min(W-60,nx));player.y=Math.max(60,Math.min(H-60,ny))}
-   else if(!isWater(nx,ny)){player.x=nx;player.y=ny}
-   player.face=dx<0?-1:dx>0?1:player.face;player.walk+=.22}
- if(player.inBoat){boat.x=player.x;boat.y=player.y+34;
-   if(quest===3&&Math.hypot(player.x-350,player.y-1550)<90){score+=200;toast("🏆 Quest complete! +200 — Island Champion!");setQuest(4)}}
- for(const s of shells)if(!s.got&&Math.hypot(s.x-player.x,s.y-player.y)<48){s.got=true;shellsGot++;score+=25;toast("🐚 Shell "+shellsGot+"/8  +25");
-   if(quest===0&&shellsGot>=5){score+=100;toast("✅ Quest complete! +100");setQuest(1)}}
- let cry=0;for(const s of crystals){if(s.got)cry++;else if(Math.hypot(s.x-player.x,s.y-player.y)<48){s.got=true;cry++;score+=40;toast("💎 Crystal "+cry+"/6  +40");
-   if(quest===2&&cry>=4){score+=150;toast("✅ Quest complete! +150");setQuest(3)}}}
- if(!won&&quest===4&&shellsGot>=8&&crystals.every(c=>c.got)&&found.size>=5){won=true;score+=500;toast("👑 PERFECT SCORE! +500 — Lumen Isles 100% complete! ⭐ "+score)}
- if(!chest.got&&Math.hypot(chest.x-player.x,chest.y-player.y)<52){chest.got=true;score+=150;toast("🧰 Hidden treasure found! +150 ⭐ "+score)}
- for(const l of landmarks)if(!found.has(l.name)&&Math.hypot(l.x-player.x,l.y-player.y)<150){found.add(l.name);score+=50;toast(l.icon+" "+l.name+" discovered! ("+found.size+"/5) +50")}
- for(const n of npcs){n.t++;if(n.t%180===0){n.vx=(rnd()-.5)*.8;n.vy=(rnd()-.5)*.8}
-   if(!isWater(n.x+n.vx,n.y+n.vy)){n.x+=n.vx;n.y+=n.vy}}
- for(const a of animals){a.t++;if(a.t%140===0){a.vx=(rnd()-.5)*1.4;a.vy=(rnd()-.5)*1.4}
-   if(!isWater(a.x+a.vx,a.y+a.vy)){a.x+=a.vx;a.y+=a.vy}}
- if(pet.on){const tx=player.x-player.face*56,ty=player.y+36,dd=Math.hypot(tx-pet.x,ty-pet.y);if(dd>4){const step=Math.min(dd,4.6);pet.x+=(tx-pet.x)/dd*step;pet.y+=(ty-pet.y)/dd*step}}
- const prevMin=timeMin;timeMin=(timeMin+.045)%1440;if(timeMin<prevMin){dayCount++;toast('📅 Day '+dayCount+' dawns over Lumen Isles')}if(toastT>0&&--toastT===0)document.getElementById('toast').style.display='none';
- const hh=String(Math.floor(timeMin/60)).padStart(2,'0'),mm=String(Math.floor(timeMin%60)).padStart(2,'0');
- const night=timeMin<360||timeMin>1140;
- const region=landmarks.reduce((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)<Math.hypot(b.x-player.x,b.y-player.y)?a:b);document.getElementById('clock').textContent="📅 Day "+dayCount+" "+["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"][(dayCount-1)%8]+"  "+(night?"🌙 Night ":"☀️ Day ")+hh+":"+mm+(rain?"  🌧️ Rainy":"  🌤️ Clear")+((timeMin%720)<360?"  🌊 Tide: High":"  🏖️ Tide: Low")+"   📍 "+region.icon+" "+region.name+"   🍃 Wind: "+["N","NE","E","SE","S","SW","W","NW"][Math.floor(timeMin/180)%8]+"   "+["🌸 Spring","☀️ Summer","🍂 Autumn","❄️ Winter"][(dayCount-1)%4]+"   "+["🎉 Lantern Festival","🐚 Shell Fair","⛵ Regatta Day","💎 Crystal Market","🎵 Harbor Concert"][(dayCount-1)%5]+"   🌡️ "+([18,27,15,4][(dayCount-1)%4]+(night?-4:3)+(rain?-3:0))+"°C   💧 "+([62,48,70,55][(dayCount-1)%4]+(rain?24:0)+(night?6:0))+"%"+"   ☀️ UV "+(night?0:[5,8,4,2][(dayCount-1)%4]-(rain?2:0))+"   🧭 "+Math.round(player.x/10)+","+Math.round(player.y/10);
- const pct=Math.round(100*(Math.min(quest,4)/4*.4+shellsGot/8*.2+crystals.filter(c=>c.got).length/6*.2+found.size/5*.2));document.getElementById('score').textContent="⭐ Score "+score+"   🐚 "+shellsGot+"/8   💎 "+crystals.filter(c=>c.got).length+"/6   🗺️ "+found.size+"/5   🏁 "+pct+"%   🎖️ "+(pct>=100?"Lumen Legend":pct>=75?"Pathfinder":pct>=50?"Explorer":pct>=25?"Wanderer":"Novice")+"   "+(player.inBoat?"⛵ Sailing":"🚶 On foot")+"   ⚡ "+Math.round(player.st)+"%";
- const rem=[];if(shellsGot<8)rem.push("🐚 "+(8-shellsGot)+" shells");if(crystals.filter(c=>c.got).length<6)rem.push("💎 "+(6-crystals.filter(c=>c.got).length)+" crystals");if(found.size<5)rem.push("🗺️ "+(5-found.size)+" landmarks");const undis=landmarks.filter(l=>!found.has(l.name));let near="";if(undis.length){const nl=undis.reduce((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)<Math.hypot(b.x-player.x,b.y-player.y)?a:b);const dirs=["E","SE","S","SW","W","NW","N","NE"];const dir=dirs[Math.round(((Math.atan2(nl.y-player.y,nl.x-player.x)*180/Math.PI)+360)/45)%8];near="  🧭 "+nl.icon+" "+Math.round(Math.hypot(nl.x-player.x,nl.y-player.y)/10)+"m "+dir}let qt="";if(quest<4){const tg=questDefs[quest].target();const dirs2=["E","SE","S","SW","W","NW","N","NE"];qt="  ➤ Quest target"+(tg.name?" "+tg.name:"")+": "+Math.round(Math.hypot(tg.x-player.x,tg.y-player.y)/10)+"m "+dirs2[Math.round(((Math.atan2(tg.y-player.y,tg.x-player.x)*180/Math.PI)+360)/45)%8]}let col="";const pool=[...shells.filter(x=>!x.got).map(x=>({x:x.x,y:x.y,i:"🐚"})),...crystals.filter(x=>!x.got).map(x=>({x:x.x,y:x.y,i:"💎"}))];if(pool.length){const nc=pool.reduce((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)<Math.hypot(b.x-player.x,b.y-player.y)?a:b);const dirs3=["E","SE","S","SW","W","NW","N","NE"];col="  ✨ Nearest "+nc.i+" "+Math.round(Math.hypot(nc.x-player.x,nc.y-player.y)/10)+"m "+dirs3[Math.round(((Math.atan2(nc.y-player.y,nc.x-player.x)*180/Math.PI)+360)/45)%8]}let bt="";if(!player.inBoat){const dirs4=["E","SE","S","SW","W","NW","N","NE"];bt="  ⛵ Boat "+Math.round(Math.hypot(boat.x-player.x,boat.y-player.y)/10)+"m "+dirs4[Math.round(((Math.atan2(boat.y-player.y,boat.x-player.x)*180/Math.PI)+360)/45)%8]}const vn=npcs.reduce((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)<Math.hypot(b.x-player.x,b.y-player.y)?a:b);const dirs5=["E","SE","S","SW","W","NW","N","NE"];const vt="  🧑 "+vn.name+" "+Math.round(Math.hypot(vn.x-player.x,vn.y-player.y)/10)+"m "+dirs5[Math.round(((Math.atan2(vn.y-player.y,vn.x-player.x)*180/Math.PI)+360)/45)%8];const td=Math.hypot(chest.x-player.x,chest.y-player.y);const th=chest.got?"  🧰 Treasure found!":"  🧰 Treasure signal: "+(td<180?"🔥 Hot!":td<450?"🌤️ Warm":td<900?"🍃 Cool":"❄️ Cold");document.getElementById('checklist').textContent=(rem.length?"🎯 Next: "+rem.join(" • "):"👑 All collectibles found — finish the quests!")+near+qt+col+bt+vt+th;
- document.getElementById('st').style.width=player.st+"%";document.getElementById('hp').style.width=player.hp+"%";
+function checkQuest(){while(S.quest<4&&QUESTS[S.quest].get()>=QUESTS[S.quest].need){
+ S.score+=150;toast("Quest complete: "+QUESTS[S.quest].name+" +150");S.quest++;
+ if(S.quest<4)setTimeout(()=>toast("Quest "+(S.quest+1)+": "+QUESTS[S.quest].goal),600);
+ else setTimeout(()=>toast("All quests complete — you win! Score "+S.score),600)}}
+function save(){localStorage.setItem("lumen",JSON.stringify({...S,visited:[...S.visited]}));
+ toast("Saved")}
+function load(){try{const d=JSON.parse(localStorage.getItem("lumen"));if(!d)return;
+ Object.assign(S,d);S.visited=new Set(d.visited);S.started=true;
+ document.getElementById("start").style.display="none";toast("Loaded")}catch(e){}}
+function step(){
+ if(S.started&&!S.map){
+  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+  let dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  const sprint=(keys.shift)&&S.st>0,mag=Math.hypot(dx,dy)||1;
+  const sp=sprint?5.2:3.1;
+  S.x=Math.max(60,Math.min(W-60,S.x+dx/mag*sp*(dx||dy?1:0)));
+  S.y=Math.max(60,Math.min(H-60,S.y+dy/mag*sp*(dx||dy?1:0)));
+  S.st=Math.max(0,Math.min(100,S.st+(sprint&&(dx||dy)?-.7:.45)));
+  S.clock+=1/30;if(S.clock>=1440){S.clock-=1440;S.day++}
+  LAND.forEach((L,i)=>{if(Math.hypot(S.x-L.x,S.y-L.y)<150)visit(i)});
+  npcs.forEach(n=>{n.t+=.01;n.x+=Math.cos(n.t)*.5;n.y+=Math.sin(n.t*1.3)*.4});
+  boats.forEach(b=>{b.x+=b.v;if(b.x>W+80)b.x=-80});
+ }
+ if(toastT>0&&--toastT===0)document.getElementById("toast").style.opacity=0;
+ draw();requestAnimationFrame(step);
 }
 function draw(){
- const camX=Math.max(0,Math.min(W-1280,player.x-640)),camY=Math.max(0,Math.min(H-720,player.y-360));
- const night=timeMin<360||timeMin>1140;
- ctx.fillStyle=night?"#123a5c":"#2aa7c9";ctx.fillRect(0,0,1280,720);
- // waves
- ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=3;
- for(let i=0;i<26;i++){const wx=((i*173-camX*.6)%1400+1400)%1400-60,wy=(i*97)%720;ctx.beginPath();ctx.arc(wx,wy,26,0.15*Math.PI,0.85*Math.PI);ctx.stroke()}
+ const camX=Math.max(0,Math.min(W-cv.width,S.x-cv.width/2));
+ const camY=Math.max(0,Math.min(H-cv.height,S.y-cv.height/2));
+ const hour=S.clock/60,night=hour<6||hour>19? .45:hour<8||hour>17?.2:0;
+ ctx.fillStyle="#1b7f9e";ctx.fillRect(0,0,cv.width,cv.height);
  ctx.save();ctx.translate(-camX,-camY);
- // island: sand then grass, forest & desert zones
- ctx.fillStyle="#f6dd9a";ctx.beginPath();ctx.ellipse(1300,900,1180,760,0,0,7);ctx.fill();
- ctx.fillStyle=night?"#2e7d4f":"#57b96a";ctx.beginPath();ctx.ellipse(1300,900,1090,680,0,0,7);ctx.fill();
- ctx.fillStyle="rgba(20,90,45,.55)";ctx.beginPath();ctx.ellipse(2050,520,430,300,0,0,7);ctx.fill(); // forest zone
- ctx.fillStyle="rgba(240,200,110,.75)";ctx.beginPath();ctx.ellipse(650,1450,420,240,0,0,7);ctx.fill(); // harbor sand
- ctx.fillStyle="rgba(120,200,255,.8)";ctx.beginPath();ctx.ellipse(1850,1350,300,190,0,0,7);ctx.fill(); // falls lake
- // route path village -> landmarks
- ctx.strokeStyle="#e8cf8f";ctx.lineWidth=34;ctx.lineCap="round";
- for(const l of landmarks){ctx.beginPath();ctx.moveTo(1300,980);ctx.quadraticCurveTo((1300+l.x)/2,(980+l.y)/2-90,l.x,l.y);ctx.stroke()}
- for(const f of flowers){ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(f.x,f.y,5,0,7);ctx.fill()}
- for(const h of houses){ctx.fillStyle=h.c;ctx.fillRect(h.x-52,h.y-38,104,76);ctx.fillStyle="#b5533c";
-   ctx.beginPath();ctx.moveTo(h.x-62,h.y-38);ctx.lineTo(h.x,h.y-88);ctx.lineTo(h.x+62,h.y-38);ctx.fill();
-   ctx.fillStyle="#5b3a29";ctx.fillRect(h.x-14,h.y-4,28,42);ctx.fillStyle="#fff7ae";ctx.fillRect(h.x-40,h.y-22,20,20);ctx.fillRect(h.x+20,h.y-22,20,20)}
- // lighthouse
- ctx.fillStyle="#fff";ctx.fillRect(398,250,44,150);ctx.fillStyle="#e63946";
- ctx.fillRect(398,285,44,26);ctx.fillRect(398,340,44,26);ctx.beginPath();ctx.arc(420,238,26,0,7);ctx.fillStyle="#ffe28a";ctx.fill();
- if(night){const g=ctx.createRadialGradient(420,238,10,420,238,340);g.addColorStop(0,"rgba(255,240,160,.75)");g.addColorStop(1,"rgba(255,240,160,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(420,238,340,0,7);ctx.fill()}
- for(const t of trees){ctx.fillStyle="#7a4a2b";ctx.fillRect(t.x-5*t.s,t.y,10*t.s,30*t.s);
-   ctx.fillStyle=t.palm?"#2fbf71":"#1e7a46";ctx.beginPath();ctx.arc(t.x,t.y-16*t.s,30*t.s,0,7);ctx.fill();
-   ctx.fillStyle="rgba(255,255,255,.18)";ctx.beginPath();ctx.arc(t.x-10*t.s,t.y-26*t.s,16*t.s,0,7);ctx.fill()}
- const pulse=1+Math.sin(Date.now()/220)*.18;
- for(const s of shells)if(!s.got){ctx.font=(34*pulse)+"px serif";ctx.fillText("🐚",s.x-17,s.y+12)}
- for(const s of crystals)if(!s.got){ctx.font=(36*pulse)+"px serif";ctx.fillText("💎",s.x-18,s.y+13)}
- if(!chest.got){ctx.font=(44*pulse)+"px serif";ctx.fillText("🧰",chest.x-22,chest.y+15);ctx.font="bold 16px system-ui";ctx.textAlign="center";ctx.strokeStyle="rgba(0,0,0,.7)";ctx.lineWidth=4;ctx.strokeText("✨ ?",chest.x,chest.y-34);ctx.fillStyle="#ffe28a";ctx.fillText("✨ ?",chest.x,chest.y-34);ctx.textAlign="left"}
- for(const a of animals){ctx.font="30px serif";ctx.fillText(a.e,a.x-15,a.y+10)}
- // boat + goal ring
- if(quest===3&&player.inBoat){ctx.strokeStyle="#ffd94d";ctx.lineWidth=7;ctx.beginPath();ctx.arc(350,1550,80,0,7);ctx.stroke()}
- ctx.font="58px serif";ctx.fillText("⛵",boat.x-30,boat.y+20);
- for(const n of npcs){ctx.fillStyle=n.c;ctx.beginPath();ctx.arc(n.x,n.y,24,0,7);ctx.fill();
-   ctx.fillStyle="#ffdbb4";ctx.beginPath();ctx.arc(n.x,n.y-26,16,0,7);ctx.fill();
-   ctx.font="bold 17px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff";
-   ctx.strokeStyle="rgba(0,0,0,.65)";ctx.lineWidth=4;ctx.strokeText(n.name,n.x,n.y-54);ctx.fillText(n.name,n.x,n.y-54);ctx.textAlign="left"}
- for(const l of landmarks){ctx.font="44px serif";ctx.fillText(l.icon,l.x-22,l.y-58);
-   ctx.font="bold 21px system-ui";ctx.textAlign="center";ctx.strokeStyle="rgba(0,0,0,.7)";ctx.lineWidth=5;
-   ctx.strokeText(l.name,l.x,l.y-92);ctx.fillStyle=l.c;ctx.fillText(l.name,l.x,l.y-92);ctx.textAlign="left"}
- if(pet.on){ctx.font="38px serif";ctx.fillText("🦀",pet.x-19,pet.y+13);ctx.font="bold 15px system-ui";ctx.textAlign="center";ctx.strokeStyle="rgba(0,0,0,.65)";ctx.lineWidth=4;ctx.strokeText("Pip 🦀",pet.x,pet.y-26);ctx.fillStyle="#ffd6a5";ctx.fillText("Pip 🦀",pet.x,pet.y-26);ctx.textAlign="left"}
- // player (big & readable)
- const bob=Math.sin(player.walk)*4;
- ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(player.x,player.y+34,30,10,0,0,7);ctx.fill();
- ctx.fillStyle="#ffcf3f";ctx.beginPath();ctx.arc(player.x,player.y+bob,30,0,7);ctx.fill(); // coat
- ctx.fillStyle="#ffdbb4";ctx.beginPath();ctx.arc(player.x,player.y-34+bob,21,0,7);ctx.fill(); // head
- ctx.fillStyle="#e63946";ctx.beginPath();ctx.arc(player.x,player.y-44+bob,22,Math.PI,0);ctx.fill(); // cap
- ctx.fillRect(player.x+(player.face>0?8:-34),player.y-46+bob,26,7);
- ctx.fillStyle="#222";ctx.beginPath();ctx.arc(player.x+player.face*8-7,player.y-34+bob,3,0,7);ctx.arc(player.x+player.face*8+7,player.y-34+bob,3,0,7);ctx.fill();
- ctx.font="bold 19px system-ui";ctx.textAlign="center";ctx.strokeStyle="rgba(0,0,0,.7)";ctx.lineWidth=5;
- ctx.strokeText("YOU ▼",player.x,player.y-78+bob);ctx.fillStyle="#ffe28a";ctx.fillText("YOU ▼",player.x,player.y-78+bob);ctx.textAlign="left";
+ ctx.fillStyle="#f7e3ac";round(60,60,W-120,H-120,90);ctx.fill();
+ ctx.fillStyle="#79c26a";round(120,120,W-240,H-240,80);ctx.fill();
+ ctx.fillStyle="#8fd07e";for(let i=0;i<40;i++){const x=200+((i*613)%(W-400)),
+  y=200+((i*389)%(H-400));ctx.beginPath();ctx.ellipse(x,y,90,44,i,0,7);ctx.fill()}
+ ctx.strokeStyle="#e8cf96";ctx.lineWidth=26;ctx.lineCap="round";
+ ctx.beginPath();LAND.forEach((L,i)=>i?ctx.lineTo(L.x,L.y):ctx.moveTo(L.x,L.y));ctx.stroke();
+ ctx.fillStyle="#4db6d9";ctx.beginPath();ctx.ellipse(1250,760,210,90,0,0,7);ctx.fill();
+ ctx.fillStyle="#a9744f";ctx.beginPath();ctx.moveTo(1880,560);ctx.lineTo(2050,300);
+ ctx.lineTo(2220,560);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#ff7b4a";ctx.beginPath();ctx.ellipse(2050,318,42,16,0,0,7);ctx.fill();
+ for(const h of houses){ctx.fillStyle=h.c;ctx.fillRect(h.x-h.w/2,h.y-24,h.w,44);
+  ctx.fillStyle="#b5533c";ctx.beginPath();ctx.moveTo(h.x-h.w/2-6,h.y-24);
+  ctx.lineTo(h.x,h.y-56);ctx.lineTo(h.x+h.w/2+6,h.y-24);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#6b4226";ctx.fillRect(h.x-7,h.y-4,14,24)}
+ for(const t of trees){ctx.fillStyle="#6b4226";ctx.fillRect(t.x-3,t.y,6,16);
+  ctx.fillStyle=t.h>.8?"#ffb7d5":"#2e8b57";ctx.beginPath();
+  ctx.arc(t.x,t.y-8,t.r,0,7);ctx.fill();
+  ctx.fillStyle="#3aa564";ctx.beginPath();ctx.arc(t.x-t.r*.4,t.y-16,t.r*.6,0,7);ctx.fill()}
+ for(const s of shells)if(!s.got){ctx.fillStyle="#fff0f6";ctx.beginPath();
+  ctx.arc(s.x,s.y,9,Math.PI,0);ctx.fill();ctx.strokeStyle="#ff9ec4";ctx.stroke()}
+ for(const c of crystals)if(!c.got){ctx.fillStyle="#7fe7ff";ctx.beginPath();
+  ctx.moveTo(c.x,c.y-18);ctx.lineTo(c.x+10,c.y);ctx.lineTo(c.x,c.y+16);
+  ctx.lineTo(c.x-10,c.y);ctx.closePath();ctx.fill()}
+ LAND.forEach((L,i)=>{ctx.fillStyle=L.c;ctx.beginPath();ctx.arc(L.x,L.y,13,0,7);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle="#123";ctx.font="bold 17px system-ui";ctx.textAlign="center";
+  ctx.fillText(L.name,L.x,L.y-24)});
+ const b=LAND[4];ctx.fillStyle="#8a93a6";ctx.fillRect(b.x-16,b.y-110,32,110);
+ ctx.fillStyle=S.beacon?"#ffe97a":"#cfd6e4";ctx.beginPath();ctx.arc(b.x,b.y-124,17,0,7);ctx.fill();
+ if(S.beacon){const g=ctx.createRadialGradient(b.x,b.y-124,10,b.x,b.y-124,260);
+  g.addColorStop(0,"rgba(255,233,122,.75)");g.addColorStop(1,"rgba(255,233,122,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y-124,260,0,7);ctx.fill()}
+ for(const n of npcs){ctx.fillStyle=n.c;ctx.beginPath();ctx.arc(n.x,n.y,11,0,7);ctx.fill();
+  ctx.fillStyle="#ffe0bd";ctx.beginPath();ctx.arc(n.x,n.y-13,7,0,7);ctx.fill()}
+ for(const bt of boats){ctx.fillStyle="#8a5a33";ctx.fillRect(bt.x-24,bt.y,48,12);
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(bt.x,bt.y-38);
+  ctx.lineTo(bt.x,bt.y);ctx.lineTo(bt.x+22,bt.y);ctx.closePath();ctx.fill()}
+ ctx.fillStyle="#20304a";ctx.beginPath();ctx.arc(S.x,S.y,14,0,7);ctx.fill();
+ ctx.fillStyle="#ffd76a";ctx.beginPath();ctx.arc(S.x,S.y-4,9,0,7);ctx.fill();
+ ctx.fillStyle="#fff";ctx.font="bold 12px system-ui";ctx.textAlign="center";
+ ctx.fillText("YOU",S.x,S.y-24);
  ctx.restore();
- if(night){ctx.fillStyle="rgba(8,16,60,.34)";ctx.fillRect(0,0,1280,720)}
- if(rain){ctx.strokeStyle="rgba(180,220,255,.75)";ctx.lineWidth=2;const off=Date.now()/6%60;
-   for(let i=0;i<110;i++){const x=(i*137)%1280,y=((i*89+off*3)%720);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-7,y+22);ctx.stroke()}}
- // gold quest arrow
- const tgt=questDefs[quest].target(),ang=Math.atan2(tgt.y-player.y,tgt.x-player.x);
- const dist=Math.round(Math.hypot(tgt.x-player.x,tgt.y-player.y)/10);
- ctx.save();ctx.translate(640,86);ctx.rotate(ang);ctx.fillStyle="#ffd94d";
- ctx.beginPath();ctx.moveTo(34,0);ctx.lineTo(-16,-15);ctx.lineTo(-6,0);ctx.lineTo(-16,15);ctx.fill();ctx.restore();
- ctx.font="bold 18px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff";
- ctx.strokeStyle="rgba(0,0,0,.7)";ctx.lineWidth=4;ctx.strokeText(dist+"m to quest",640,132);ctx.fillText(dist+"m to quest",640,132);ctx.textAlign="left";
- drawMinimap(showMap);
+ if(night){ctx.fillStyle="rgba(8,16,60,"+night+")";ctx.fillRect(0,0,cv.width,cv.height)}
+ if(S.rain){ctx.strokeStyle="rgba(190,225,255,.65)";ctx.lineWidth=2;ctx.beginPath();
+  for(let i=0;i<130;i++){const x=(i*97+performance.now()*.35)%cv.width,
+   y=(i*61+performance.now()*.8)%cv.height;ctx.moveTo(x,y);ctx.lineTo(x-5,y+15)}ctx.stroke()}
+ minimap();if(S.map)fullmap();if(S.help)help();hud(hour);
 }
-function drawMinimap(full){
- const mw=full?760:252,mh=full?526:174,mx=full?(1280-mw)/2:1280-mw-16,my=full?(720-mh)/2:196;
- ctx.fillStyle="rgba(8,25,40,.88)";ctx.strokeStyle="#fff";ctx.lineWidth=3;
- ctx.beginPath();ctx.roundRect(mx,my,mw,mh,14);ctx.fill();ctx.stroke();
- const sx=v=>mx+v/W*mw,sy=v=>my+v/H*mh;
- ctx.fillStyle="#2aa7c9";ctx.beginPath();ctx.roundRect(mx+4,my+4,mw-8,mh-8,11);ctx.fill();
- ctx.fillStyle="#57b96a";ctx.beginPath();ctx.ellipse(sx(1300),sy(900),1090/W*mw,680/H*mh,0,0,7);ctx.fill();
- ctx.strokeStyle="#ffd94d";ctx.lineWidth=full?5:3;ctx.setLineDash([9,7]);
- const tgt=questDefs[quest].target();ctx.beginPath();ctx.moveTo(sx(player.x),sy(player.y));ctx.lineTo(sx(tgt.x),sy(tgt.y));ctx.stroke();ctx.setLineDash([]);
- for(const l of landmarks){ctx.font=(full?30:17)+"px serif";ctx.fillText(l.icon,sx(l.x)-9,sy(l.y)+6);
-   if(full){ctx.font="bold 19px system-ui";ctx.fillStyle="#fff";ctx.strokeStyle="rgba(0,0,0,.7)";ctx.lineWidth=4;
-     ctx.strokeText(l.name,sx(l.x)+16,sy(l.y)+6);ctx.fillText(l.name,sx(l.x)+16,sy(l.y)+6)}}
- for(const s of shells)if(!s.got){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx(s.x),sy(s.y),full?6:3.5,0,7);ctx.fill()}
- ctx.fillStyle="#ffcf3f";ctx.strokeStyle="#e63946";ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(sx(player.x),sy(player.y),full?13:8,0,7);ctx.fill();ctx.stroke();
- ctx.font="bold "+(full?24:16)+"px system-ui";ctx.fillStyle="#fff";ctx.fillText(full?"🗺️ LUMEN ISLES — press M to close":"🗺️ MAP (M)",mx+12,my+26);
+function round(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function minimap(){const mw=190,mh=132,x=cv.width-mw-16,y=cv.height-mh-42;
+ ctx.fillStyle="#0d3348cc";ctx.fillRect(x,y,mw,mh);ctx.strokeStyle="#fff8";ctx.strokeRect(x,y,mw,mh);
+ LAND.forEach(L=>{ctx.fillStyle=L.c;ctx.beginPath();
+  ctx.arc(x+L.x/W*mw,y+L.y/H*mh,4,0,7);ctx.fill()});
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x+S.x/W*mw,y+S.y/H*mh,4,0,7);ctx.fill()}
+function fullmap(){ctx.fillStyle="#0d3348f2";ctx.fillRect(90,60,cv.width-180,cv.height-120);
+ ctx.strokeStyle="#ffd76a";ctx.lineWidth=3;ctx.strokeRect(90,60,cv.width-180,cv.height-120);
+ const sx=(cv.width-260)/W,sy=(cv.height-240)/H;
+ LAND.forEach((L,i)=>{const x=130+L.x*sx,y=110+L.y*sy;ctx.fillStyle=L.c;
+  ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.fill();ctx.fillStyle="#fff";
+  ctx.font="bold 18px system-ui";ctx.textAlign="center";
+  ctx.fillText((i+1)+". "+L.name,x,y-20)});
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(130+S.x*sx,110+S.y*sy,7,0,7);ctx.fill();
+ ctx.font="bold 26px system-ui";ctx.fillText("LUMEN ISLES — press M to close",cv.width/2,100)}
+function help(){ctx.fillStyle="#000c";ctx.fillRect(340,180,600,400);ctx.fillStyle="#fff";
+ ctx.font="18px system-ui";ctx.textAlign="left";
+ ["Help","WASD / arrows — move, Shift — sprint","E — collect shell/crystal, light beacon",
+  "M — full map, R — rain, H — this help","1–5 — fast travel to landmarks",
+  "L — save, K — load","Finish 4 quests to win."].forEach((t,i)=>
+  ctx.fillText(t,380,235+i*42))}
+function hud(hour){
+ const hh=String(Math.floor(hour)).padStart(2,"0"),
+ mm=String(Math.floor(S.clock%60)).padStart(2,"0");
+ const done=Math.round((S.shells/8+S.crystals/6+S.visited.size/5+(S.beacon?1:0))/4*100);
+ document.getElementById("stats").innerHTML=
+  "Score "+S.score+" · Shells "+S.shells+"/8 · Crystals "+S.crystals+"/6<br>"+
+  "Landmarks "+S.visited.size+"/5 · "+region()+" · Day "+S.day+" "+hh+":"+mm+
+  (S.rain?" · Rainy":"")+" · "+done+"% complete<br>"+
+  "Health <span class='bar'><i style='width:"+S.hp+"%;background:#ff6b6b'></i></span> "+
+  "Stamina <span class='bar'><i style='width:"+S.st+"%;background:#7fe7a0'></i></span>";
+ const q=QUESTS[Math.min(S.quest,3)];
+ document.getElementById("quest").innerHTML=S.quest>=4?
+  "<b>All quests complete!</b><br>Final score "+S.score:
+  "<b>Quest "+(S.quest+1)+"/4: "+q.name+"</b><br>"+q.goal+
+  "<br>Progress "+Math.min(q.get(),q.need)+"/"+q.need;
 }
-function loop(){update();draw();requestAnimationFrame(loop)}
-setQuest(0);loop();
+step();
 </script></body></html>
